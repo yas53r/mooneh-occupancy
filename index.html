@@ -103,6 +103,8 @@ tr.t td{font-weight:700}
 .mgbody{overflow:auto;flex:1;min-height:200px}.mgbody .scroll{overflow:visible}
 .mgt th{position:sticky;top:0;background:#12385d;z-index:1;white-space:nowrap}.mgt td{white-space:nowrap;padding:7px 10px}
 .mgt th,.mgt td,.mgt td.n{text-align:center!important}.mgt tr.t td:first-child{text-align:right!important}.mgt tr.gap td{height:10px;padding:0;border:0}
+.rpt{margin:2px 0 8px;color:var(--mut);font-size:13px}.rpt:first-child{color:#fff;font-size:16px;font-weight:700}.mgt tr.ttl td{text-align:right!important;color:var(--mut)}
+#rpPrint .rpt{color:#0c2238!important}
 .tool2.pv{border-color:rgba(0,199,237,.6);color:#00c7ed}
 .mgcl{margin-top:5px;max-height:220px;overflow:auto;background:#184572;border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:4px}
 .mgcl .ck{display:flex!important;align-items:center;gap:10px;margin:0!important;padding:7px 8px;border-radius:8px;color:#fff!important;font-size:14px!important;cursor:pointer}
@@ -204,7 +206,8 @@ const sg=n=>(n>0?'+':'')+f(n);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const MN=['','يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const LV=p=>p>1?'bad':p>=.8?'warn':p>=.5?'ok':'low';const LVN={low:'منخفض',ok:'مثالي',warn:'قريب من الامتلاء',bad:'فوق السعة'};const LVC={low:'#ff5f63',ok:'var(--ok)',warn:'var(--warn)',bad:'var(--bad)'};
-const ds=s=>{if(!s)return '';const [y,m,d]=s.split('-').map(Number);return d+' '+MN[m]+' '+y};
+const p2=n=>String(n).padStart(2,'0');const ds=s=>{if(!s)return '';const [y,m,d]=s.split('-').map(Number);return p2(d)+'/'+p2(m)+'/'+y};
+const isoD=/^\d{4}-\d{2}-\d{2}$/;
 
 /* ---------- xlsx reader (no library) ---------- */
 async function readXlsx(buf){
@@ -518,7 +521,7 @@ const upHtml=k=>`<div class="up"><span class="st" id="st">${INFO[KIND[k]]?esc(IN
 
 /* ---------- Mooneh 3 view ---------- */
 function viewM3(){
-  const M=D.m3,mo=MN[M.ym[1]];
+  const M=D.m3,mo=p2(M.ym[1])+'/'+M.ym[0];
   const rows=M.bal.map(b=>({c:b[0],k:b[1],open:b[2],in:b[3],out:b[4],now:b[2]+b[3]-b[4]}));
   const tot=rows.reduce((a,r)=>a+r.now,0),inside=tot-M.exM1,cap=M.cap80*M.share+M.cap100*(1-M.share),p=inside/cap;
   const tin=M.daily.reduce((a,d)=>a+d[1],0),tout=M.daily.reduce((a,d)=>a+d[2],0),ops=M.daily.reduce((a,d)=>a+d[3],0);
@@ -539,7 +542,7 @@ function viewM3(){
     </div>${M.today?dayStrip(inside,M.today,'طبلية داخل الهنجر'):''}</section>
   <div class="stack"><section class="card"><h2>الحركة اليومية · ${mo}</h2><p class="sub">حركات شهر ${mo} · بالطبلية</p>
       ${(()=>{const WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];let run=inside-(tin-tout);const rows=M.daily.map(d=>{run+=d[1]-d[2];return [...d,run]}).filter(d=>d[1]||d[2]||d[3]).reverse();
-        return `<div class="scroll"><table class="dtab"><thead><tr><th>اليوم</th><th class="n">تنزيل</th><th class="n">تحميل</th><th class="n">الصافي</th><th class="n">داخل الهنجر</th><th class="n">الإشغال</th><th class="n">عمليات</th></tr></thead><tbody>${rows.map(d=>{const net=d[1]-d[2],pp=d[4]/cap,lv=LV(pp);return `<tr><td><b>${d[0]} ${mo}</b> <small style="color:var(--mut)">${WD[new Date(M.ym[0],M.ym[1]-1,d[0]).getDay()]}</small></td><td class="n" style="color:var(--in)">${d[1]?f(d[1]):'–'}</td><td class="n">${d[2]?f(d[2]):'–'}</td><td class="n ${net>0?'ok':net<0?'warn':''}">${net?f(Math.abs(net))+(net>0?' ▲':' ▼'):'–'}</td><td class="n"><b>${f(d[4])}</b></td><td class="n"><bdi class="${lv}">${p1(pp)}</bdi></td><td class="n">${f(d[3])}</td></tr>`}).join('')}
+        return `<div class="scroll"><table class="dtab"><thead><tr><th>اليوم</th><th class="n">تنزيل</th><th class="n">تحميل</th><th class="n">الصافي</th><th class="n">داخل الهنجر</th><th class="n">الإشغال</th><th class="n">عمليات</th></tr></thead><tbody>${rows.map(d=>{const net=d[1]-d[2],pp=d[4]/cap,lv=LV(pp);return `<tr><td><b>${p2(d[0])}/${mo}</b> <small style="color:var(--mut)">${WD[new Date(M.ym[0],M.ym[1]-1,d[0]).getDay()]}</small></td><td class="n" style="color:var(--in)">${d[1]?f(d[1]):'–'}</td><td class="n">${d[2]?f(d[2]):'–'}</td><td class="n ${net>0?'ok':net<0?'warn':''}">${net?f(Math.abs(net))+(net>0?' ▲':' ▼'):'–'}</td><td class="n"><b>${f(d[4])}</b></td><td class="n"><bdi class="${lv}">${p1(pp)}</bdi></td><td class="n">${f(d[3])}</td></tr>`}).join('')}
         <tr class="t"><td>الإجمالي · ${rows.length} يوم</td><td class="n">${f(tin)}</td><td class="n">${f(tout)}</td><td class="n">${f(Math.abs(tin-tout))}${tin>=tout?' ▲':' ▼'}</td><td class="n">${f(inside)}</td><td class="n">${p1(p)}</td><td class="n">${f(ops)}</td></tr></tbody></table></div>
         <p class="note">▲ تنزيل أكثر · ▼ تحميل أكثر. «داخل الهنجر» بنهاية اليوم بدون طبالي مونه 1، والإشغال من السعة الفعلية ${f(cap)}. متوسط التنزيل ${f(work?tin/work:0)} طبلية لكل يوم عمل.</p>`})()}</section>
     <section class="card live"><div class="meta"><span class="dot"></span>${M.today?LH2(M.today[2]):LH(M.last)}</div>
@@ -563,7 +566,7 @@ function viewM3(){
       ${M.months.length>1?`<h2 style="margin-top:18px">آخر الشهور</h2><div class="fig" id="f2" style="min-height:220px"><svg id="s2"></svg><div class="tip" id="t2"></div></div>`:''}</section></div>`;
   $('view').innerHTML=h;
   drawFns=[];ro.disconnect();
-  if($('f2')){const d2=bars($('s2'),$('t2'),M.months.map(m=>[m[1],m[2]]),M.months.map(m=>MN[m[0]%100]),i=>MN[M.months[i][0]%100]+' '+Math.floor(M.months[i][0]/100)+' · '+M.months[i][3]+' عملية');drawFns.push(d2);ro.observe($('f2'))}
+  if($('f2')){const d2=bars($('s2'),$('t2'),M.months.map(m=>[m[1],m[2]]),M.months.map(m=>p2(m[0]%100)),i=>p2(M.months[i][0]%100)+'/'+Math.floor(M.months[i][0]/100)+' · '+M.months[i][3]+' عملية');drawFns.push(d2);ro.observe($('f2'))}
   drawFns.forEach(fn=>fn());
 }
 
@@ -640,7 +643,7 @@ function mvSection(M,R,wh){
   if(!M.open)return '';
   const close=R.reduce((a,r)=>a+r.a+r.b,0),tIn=L.reduce((a,m)=>a+m[2]+m[3],0),tOut=L.reduce((a,m)=>a+m[4]+m[5],0);
   const strip=`<section class="card">${dayStrip(close,[tIn,tOut],'طبلية (1.9 + 2.5) بمونه '+wh)}</section>`;
-  const WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],dl=s=>{const d=new Date(s+'T00:00:00');return `<b>${d.getDate()} ${MN[d.getMonth()+1]}</b> <small style="color:var(--mut)">${WD[d.getDay()]}</small>`};
+  const WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],dl=s=>{const d=new Date(s+'T00:00:00');return `<b>${ds(s)}</b> <small style="color:var(--mut)">${WD[d.getDay()]}</small>`};
   if(!L.length)return strip+`<section class="card"><h2>حركات مونه ${wh}</h2><p class="sub">لا يوجد حركات مسجلة اليوم (${ds(R0)}). حركات الأيام السابقة عليك الاختيار من 📅 أسفل الصفحة. لا يوجد حركات مسجلة (نهاية ${ds(prevD(M.open))})</p></section>`;
   const days={};L.forEach(m=>{const d=days[m[1]]||(days[m[1]]={i:0,o:0,r:new Set()});d.i+=m[2]+m[3];d.o+=m[4]+m[5];d.r.add(m[0])});
   const DK=Object.keys(days).sort().reverse(),ti=L.reduce((a,m)=>a+m[2]+m[3],0),to=L.reduce((a,m)=>a+m[4]+m[5],0);
@@ -659,7 +662,7 @@ const ALIAS={lebanon:'lebanese','arab pharma':'arab ph','الاهلية':'alahli
 const nk=s=>{s=String(s).trim().toLowerCase();return ALIAS[s]||s};
 function tagM10(){try{const w=stats().find(x=>x.t==='m10');if(w)$('tagm10').textContent=p1(w.p)}catch(e){}}
 function viewM10(){
-  const O=D.m10occ,I=D.m10io,mo=MN[I.ym[1]];
+  const O=D.m10occ,I=D.m10io,mo=p2(I.ym[1])+'/'+I.ym[0];
   const stock=O.clients.reduce((a,c)=>a+c[1],0),p=stock/O.locs;
   const tin=I.daily.reduce((a,d)=>a+d[1],0),tout=I.daily.reduce((a,d)=>a+d[2],0),ops=I.daily.reduce((a,d)=>a+d[3],0),work=I.daily.filter(d=>d[1]+d[2]>0).length;
   const mv={};I.recent.filter(r=>r[0]>O.date).forEach(r=>{const k=nk(r[1]);(mv[k]||(mv[k]=[0,0]))[r[2]]+=r[3]});
@@ -681,7 +684,7 @@ function viewM10(){
     </div>${I.today?dayStrip(curStock,I.today,'طبلية'):''}</section>
   <div class="stack"><section class="card"><h2>الحركة اليومية · ${mo}</h2><p class="sub">حركات شهر ${mo} · بالطبلية (عدد المواقع)</p>
       ${(()=>{const WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];let run=curStock-(tin-tout);const rows=I.daily.map(d=>{run+=d[1]-d[2];return [...d,run]}).filter(d=>d[1]||d[2]||d[3]).reverse();
-        return `<div class="scroll"><table class="dtab"><thead><tr><th>اليوم</th><th class="n">تنزيل</th><th class="n">تحميل</th><th class="n">الصافي</th><th class="n">الرصيد بنهاية اليوم</th><th class="n">عمليات</th></tr></thead><tbody>${rows.map(d=>{const net=d[1]-d[2];return `<tr><td><b>${d[0]} ${mo}</b> <small style="color:var(--mut)">${WD[new Date(I.ym[0],I.ym[1]-1,d[0]).getDay()]}</small></td><td class="n" style="color:var(--in)">${d[1]?f(d[1]):'–'}</td><td class="n">${d[2]?f(d[2]):'–'}</td><td class="n ${net>0?'ok':net<0?'warn':''}">${net?f(Math.abs(net))+(net>0?' ▲':' ▼'):'–'}</td><td class="n"><b>${f(d[4])}</b></td><td class="n">${f(d[3])}</td></tr>`}).join('')}
+        return `<div class="scroll"><table class="dtab"><thead><tr><th>اليوم</th><th class="n">تنزيل</th><th class="n">تحميل</th><th class="n">الصافي</th><th class="n">الرصيد بنهاية اليوم</th><th class="n">عمليات</th></tr></thead><tbody>${rows.map(d=>{const net=d[1]-d[2];return `<tr><td><b>${p2(d[0])}/${mo}</b> <small style="color:var(--mut)">${WD[new Date(I.ym[0],I.ym[1]-1,d[0]).getDay()]}</small></td><td class="n" style="color:var(--in)">${d[1]?f(d[1]):'–'}</td><td class="n">${d[2]?f(d[2]):'–'}</td><td class="n ${net>0?'ok':net<0?'warn':''}">${net?f(Math.abs(net))+(net>0?' ▲':' ▼'):'–'}</td><td class="n"><b>${f(d[4])}</b></td><td class="n">${f(d[3])}</td></tr>`}).join('')}
         <tr class="t"><td>الإجمالي · ${rows.length} يوم</td><td class="n">${f(tin)}</td><td class="n">${f(tout)}</td><td class="n">${f(Math.abs(tin-tout))}${tin>=tout?' ▲':' ▼'}</td><td class="n">${f(curStock)}</td><td class="n">${f(I.daily.reduce((a,d)=>a+d[3],0))}</td></tr></tbody></table></div>
         <p class="note">▲ تنزيل أكثر · ▼ تحميل أكثر. متوسط التنزيل ${f(rows.length?tin/rows.length:0)} طبلية لكل يوم عمل.</p>`})()}</section>
     <section class="card live"><div class="meta"><span class="dot"></span>${I.today?LH2(I.today[2]):LH(I.last)}</div>
@@ -700,7 +703,7 @@ function viewM10(){
       ${I.months.length>1?`<h2 style="margin-top:18px">آخر ${I.months.length} شهور</h2><div class="fig" id="f2" style="min-height:220px"><svg id="s2"></svg><div class="tip" id="t2"></div></div>
       <div class="legend"><span><i style="background:var(--in)"></i>تنزيل</span><span><i style="background:var(--out)"></i>تحميل</span></div>`:''}</section></div>`;
   $('view').innerHTML=h;
-  drawFns=[];ro.disconnect();if($('f2')){const d2=bars($('s2'),$('t2'),I.months.map(m=>[m[1],m[2]]),I.months.map(m=>MN[m[0]%100]),i=>MN[I.months[i][0]%100]+' '+Math.floor(I.months[i][0]/100)+' · '+I.months[i][3]+' عملية');drawFns.push(d2);ro.observe($('f2'))}drawFns.forEach(fn=>fn());
+  drawFns=[];ro.disconnect();if($('f2')){const d2=bars($('s2'),$('t2'),I.months.map(m=>[m[1],m[2]]),I.months.map(m=>p2(m[0]%100)),i=>p2(I.months[i][0]%100)+'/'+Math.floor(I.months[i][0]/100)+' · '+I.months[i][3]+' عملية');drawFns.push(d2);ro.observe($('f2'))}drawFns.forEach(fn=>fn());
 }
 
 /* ---------- CEVA view ---------- */
@@ -760,7 +763,7 @@ function stats(){
 }
 function viewSum(){
   const W=stats(),occ=W.reduce((a,w)=>a+w.occ,0),cap=W.reduce((a,w)=>a+w.cap,0),crit=W.filter(w=>w.s==='bad'),warn=W.filter(w=>w.s==='warn'),okk=W.filter(w=>w.s==='ok'||w.s==='low');
-  const M3=D.m3||{ym:[0,0],cap80:0,cap100:0,share:.75,daily:[]},I=D.m10io||{ym:[0,0],daily:[]},mo=MN[M3.ym[1]]||'';
+  const M3=D.m3||{ym:[0,0],cap80:0,cap100:0,share:.75,daily:[]},I=D.m10io||{ym:[0,0],daily:[]},mo=M3.ym[1]?p2(M3.ym[1])+'/'+M3.ym[0]:'';
   const same=I.ym[0]===M3.ym[0]&&I.ym[1]===M3.ym[1];
   const days=Math.max(M3.daily.length,same?I.daily.length:0),rows=[];
   for(let d=1;d<=days;d++){const a=M3.daily[d-1]||[d,0,0,0],b=same?(I.daily[d-1]||[d,0,0,0]):[d,0,0,0];rows.push([a[1]+b[1],a[2]+b[2],a[1],a[2],b[1],b[2]])}
@@ -874,7 +877,7 @@ const XS={'':0,h:1,t:2,n:3,p:4,tn:5,tp:6,tt:7,sub:8,d:3};
 function sheetXml(rows,widths){let x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"/></sheetViews>';
   if(widths)x+='<cols>'+widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')+'</cols>';
   x+='<sheetData>';rows.forEach((r,ri)=>{x+=`<row r="${ri+1}">`;(r||[]).forEach((c,ci)=>{if(c==null||c==='')return;const o=typeof c==='object'?c:{v:c},st=XS[o.s||(typeof o.v==='number'?'n':'')]||0,ref=colL(ci)+(ri+1);
-    x+=typeof o.v==='number'&&isFinite(o.v)?`<c r="${ref}" s="${st}"><v>${o.v}</v></c>`:`<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${xe(o.v)}</t></is></c>`});x+='</row>'});
+    if(typeof o.v==='string'&&isoD.test(o.v))o.v=ds(o.v);x+=typeof o.v==='number'&&isFinite(o.v)?`<c r="${ref}" s="${st}"><v>${o.v}</v></c>`:`<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${xe(o.v)}</t></is></c>`});x+='</row>'});
   return x+'</sheetData><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>'}
 function xlsx(sheets){const W='http://schemas.openxmlformats.org/spreadsheetml/2006/main',R='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
   const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="${W}"><numFmts count="1"><numFmt numFmtId="164" formatCode="0.0%"/></numFmts>
@@ -950,7 +953,7 @@ function repM14(ws){const M=D.m14,day=REFD(),RW=ws.map(w=>roomsOf(M,w)),ALL=RW.f
   mv.forEach(m=>{const r=RN.get(m[0]),w='مونه '+((raw.get(m[0])||[])[1]||'');if(m[2]+m[3])rows4.push([m[1],w,m[0],r.c||'',r.k||'','تنزيل',m[2],m[3],m[2]+m[3]]);if(m[4]+m[5])rows4.push([m[1],w,m[0],r.c||'',r.k||'','تحميل',m[4],m[5],m[4]+m[5]])});
   if(rows4.length===1)rows4.push(['لا يوجد حركات مسجلة يوم '+ds(day)]);
   return {name:`Mooneh ${ws.join('+')} - ${day}.xlsx`,sheets:[{name:'تفاصيل المستودع',rows:rows1,widths:[32,...ws.map(()=>14),14]},{name:'الغرف',rows:rows2,widths:[10,9,8,8,9,10,10,12,22,16,10,10,11,10,11,16]},{name:'حسب العميل والصنف',rows:rows3,widths:[22,16,18,10,10,10,11,13,13,15]},{name:'حركات اليوم',rows:rows4,widths:[12,10,8,22,16,10,10,10,10]}]}}
-function doExport(ws){try{const r=(tab==='m1'||tab==='m4')?repM14(ws||[tab==='m1'?1:4]):tab==='m3'?repM3():tab==='m10'?repM10():null;if(!r)return;saveBlob(xlsx(r.sheets),r.name)}catch(e){setSt('ما قدرت أجهز الملف: '+(e.message||e),'err')}}
+function doExport(ws){try{const r=(tab==='m1'||tab==='m4')?repM14(ws||[tab==='m1'?1:4]):tab==='m3'?repM3():tab==='m10'?repM10():null;if(!r)return;r.ptitle='تقرير '+((tab==='m1'||tab==='m4')?'مونه '+(ws||[tab==='m1'?1:4]).join(' + مونه '):NAMES[tab]);r.psub='نهاية يوم '+ds(REFD());showPrev(r,0,null)}catch(e){setSt('ما قدرت أجهز الملف: '+(e.message||e),'err')}}
 function doPrint(ws){$('cal').hidden=true;$('pmenu').hidden=true;const both=ws&&ws.length>1;
   const lg=(document.querySelector('.brandbar img')||{}).src||'';
   $('prhead').innerHTML=`${lg?`<i class="prlogo" style="-webkit-mask-image:url(${lg});mask-image:url(${lg})"></i>`:''}<b>Mooneh Occupancy · ${both?'مونه 1 + مونه 4':NAMES[tab]||''}</b><span>${ARCH?'أرشيف نهاية يوم '+ds(ARCH):'تاريخ الطباعة '+fmtT(new Date().toISOString())}</span>`;
@@ -1019,29 +1022,34 @@ function openMgmt(){const m=$('mgmt'),NMG={m1:'مونه 1',m4:'مونه 4',m14:'
   $('mgX').addEventListener('click',()=>{m.hidden=true});
   const build=()=>{let a=$('mgF').value,d=$('mgD').value;const ok=s=>/^\d{4}-\d{2}-\d{2}$/.test(s);if(!ok(a)||!ok(d)){$('mgSt').textContent='اختار تاريخ من وإلى';return null}if(a>d)[a,d]=[d,a];
     const s=[...$('mgC').querySelectorAll('input:checked')].map(i=>i.value),cli=!s.length||s.includes('*')?'*':s;
-    try{const r=mgmtReport($('mgW').value,a,d,cli);r.info={w:$('mgW').selectedOptions[0].textContent,a,d,cli};return r}catch(e){$('mgSt').textContent='ما قدرت أجهز التقرير: '+(e.message||e);return null}};
+    try{const r=mgmtReport($('mgW').value,a,d,cli);r.info={w:$('mgW').selectedOptions[0].textContent,a,d,cli};r.ptitle='تقرير الإدارة · '+r.info.w;r.psub='من '+ds(a)+' إلى '+ds(d)+' · '+(cli==='*'?'كل العملاء':cli.join('، '));return r}catch(e){$('mgSt').textContent='ما قدرت أجهز التقرير: '+(e.message||e);return null}};
   $('mgGo').addEventListener('click',()=>{const r=build();if(!r)return;saveBlob(xlsx(r.sheets),r.name);m.hidden=true});
-  $('mgPv').addEventListener('click',()=>{const r=build();if(!r)return;showPrev(r,0)});
+  $('mgPv').addEventListener('click',()=>{const r=build();if(!r)return;showPrevL(r,0)});
   $('mgPr').addEventListener('click',()=>{const r=build();if(!r)return;printReport(r)});
-  function cellTxt(c){const o=c&&typeof c==='object'?c:{v:c};if(o.v==null||o.v==='')return '';if(typeof o.v==='number')return (o.s==='p'||o.s==='tp')?(o.v*100).toFixed(1)+'%':f(o.v);return esc(o.v)}
-  function sheetHtml(rows){const [h,...rs]=rows;return `<div class="scroll"><table class="dtab mgt"><thead><tr>${h.map(c=>`<th>${cellTxt(c)}</th>`).join('')}</tr></thead><tbody>${rs.map(r=>{const cs=r||[];
-      if(!cs.some(c=>cellTxt(c)!==''))return `<tr class="gap"><td colspan="${h.length}"></td></tr>`;const tot=cs.some(c=>c&&typeof c==='object'&&/^t/.test(c.s||''));
-      return `<tr${tot?' class="t"':''}>${h.map((_,i)=>{const c=cs[i],num=c!=null&&typeof (c&&typeof c==='object'?c.v:c)==='number';return `<td${num?' class="n"':''}>${cellTxt(c)}</td>`}).join('')}</tr>`}).join('')}</tbody></table></div>`}
-  function printReport(r){const I=r.info,lg=(document.querySelector('.brandbar img')||{}).src||'',P=$('rpPrint');if(P.parentNode!==document.body)document.body.appendChild(P);
-    P.innerHTML=`<div class="prhead" style="display:flex">${lg?`<i class="prlogo" style="-webkit-mask-image:url(${lg});mask-image:url(${lg})"></i>`:''}<b>تقرير الإدارة · ${esc(I.w)}</b><span>من ${ds(I.a)} إلى ${ds(I.d)} · ${I.cli==='*'?'كل العملاء':esc(I.cli.join('، '))}<br>تاريخ الطباعة ${fmtT(new Date().toISOString())}</span></div>`+
-      r.sheets.map((s,i)=>`<section class="rps${i?' pbreak':''}"><h3>${esc(s.name)}</h3>${sheetHtml(s.rows)}</section>`).join('');
-    document.body.classList.add('printrep');const done=()=>{document.body.classList.remove('printrep');window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);setTimeout(()=>window.print(),200)}
-  function showPrev(r,k){const p=$('mgPrev'),I=r.info;$('mgForm').hidden=true;m.classList.add('wide');p.hidden=false;
-    p.innerHTML=`<div class="mgph"><div><h2>👁️ معاينة التقرير</h2><p class="sub">${esc(I.w)} · من ${ds(I.a)} إلى ${ds(I.d)} · ${I.cli==='*'?'كل العملاء':esc(I.cli.join('، '))}</p></div>
-      <div class="mgact" style="margin:0"><button type="button" class="btn" id="mgPGo">⬇️ تنزيل Excel</button><button type="button" class="tool2 pv" id="mgPPr">🖨️ طباعة</button><button type="button" class="tool2" id="mgBack">↩️ رجوع</button></div></div>
-      <div class="mgtabs">${r.sheets.map((s,i)=>`<button type="button" data-k="${i}" class="${i===k?'on':''}">${esc(s.name)} <small>(${Math.max(0,s.rows.length-1)})</small></button>`).join('')}</div>
-      <div class="mgbody">${sheetHtml(r.sheets[k].rows)}</div>`;
-    p.querySelectorAll('.mgtabs button').forEach(b=>b.addEventListener('click',()=>showPrev(r,+b.dataset.k)));
-    $('mgPGo').addEventListener('click',()=>{saveBlob(xlsx(r.sheets),r.name);m.hidden=true});
-    $('mgPPr').addEventListener('click',()=>printReport(r));
-    $('mgBack').addEventListener('click',()=>{p.hidden=true;m.classList.remove('wide');$('mgForm').hidden=false})}
+  function showPrevL(r,k){showPrev(r,k,()=>{$('mgPrev').hidden=true;m.classList.remove('wide');$('mgForm').hidden=false})}
   m.hidden=false}
 
+
+/* ---------- report preview + print (shared by management reports and warehouse Excel) ---------- */
+function cellTxt(c){const o=c&&typeof c==='object'?c:{v:c};if(o.v==null||o.v==='')return '';if(typeof o.v==='number')return (o.s==='p'||o.s==='tp')?(o.v*100).toFixed(1)+'%':f(o.v);return esc(isoD.test(o.v)?ds(o.v):o.v)}
+function sheetHtml(rows){let hi=rows.findIndex(r=>r&&r.length&&r.every(c=>c&&typeof c==='object'&&c.s==='h'));if(hi<0)hi=0;const pre=rows.slice(0,hi).filter(r=>r&&r.some(c=>cellTxt(c)!=='')).map(r=>`<p class="rpt">${r.map(cellTxt).join(' ')}</p>`).join(''),h=rows[hi],rs=rows.slice(hi+1);return pre+(()=>{const W=Math.max(h.length,...rs.map(r=>(r||[]).length));return `<div class="scroll"><table class="dtab mgt"><thead><tr>${h.map(c=>`<th>${cellTxt(c)}</th>`).join('')}</tr></thead><tbody>${rs.map(r=>{const cs=r||[];
+    if(!cs.some(c=>cellTxt(c)!==''))return `<tr class="gap"><td colspan="${h.length}"></td></tr>`;const tot=cs.some(c=>c&&typeof c==='object'&&/^t[npt]?$/.test(c.s||'')&&c.s!=='t');
+    const ttl=cs.length===1&&c0(cs);return ttl?`<tr class="ttl"><td colspan="${h.length}">${cellTxt(cs[0])}</td></tr>`:`<tr${tot?' class="t"':''}>${h.map((_,i)=>{const c=cs[i],num=c!=null&&typeof (c&&typeof c==='object'?c.v:c)==='number';return `<td${num?' class="n"':''}>${cellTxt(c)}</td>`}).join('')}</tr>`}).join('')}</tbody></table></div>`})()}
+const c0=cs=>true;
+function printReport(r){const lg=(document.querySelector('.brandbar img')||{}).src||'',P=$('rpPrint');if(P.parentNode!==document.body)document.body.appendChild(P);
+  P.innerHTML=`<div class="prhead" style="display:flex">${lg?`<i class="prlogo" style="-webkit-mask-image:url(${lg});mask-image:url(${lg})"></i>`:''}<b>${esc(r.ptitle||'')}</b><span>${esc(r.psub||'')}<br>تاريخ الطباعة ${fmtT(new Date().toISOString())}</span></div>`+
+    r.sheets.map((s,i)=>`<section class="rps${i?' pbreak':''}"><h3>${esc(s.name)}</h3>${sheetHtml(s.rows)}</section>`).join('');
+  document.body.classList.add('printrep');const done=()=>{document.body.classList.remove('printrep');window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);setTimeout(()=>window.print(),200)}
+function showPrev(r,k,back){const m=$('mgmt');let p=$('mgPrev');if(!p){m.innerHTML='<div class="mgbox mgprev" id="mgPrev"></div>';p=$('mgPrev')}
+  if($('mgForm'))$('mgForm').hidden=true;m.classList.add('wide');p.hidden=false;m.hidden=false;
+  p.innerHTML=`<div class="mgph"><div><h2>👁️ معاينة · ${esc(r.ptitle||'')}</h2><p class="sub">${esc(r.psub||'')}</p></div>
+    <div class="mgact" style="margin:0"><button type="button" class="btn" id="mgPGo">⬇️ تنزيل Excel</button><button type="button" class="tool2 pv" id="mgPPr">🖨️ طباعة</button><button type="button" class="tool2" id="mgBack">${back?'↩️ رجوع':'إغلاق'}</button></div></div>
+    <div class="mgtabs">${r.sheets.map((s,i)=>`<button type="button" data-k="${i}" class="${i===k?'on':''}">${esc(s.name)}</button>`).join('')}</div>
+    <div class="mgbody">${sheetHtml(r.sheets[k].rows)}</div>`;
+  p.querySelectorAll('.mgtabs button').forEach(b=>b.addEventListener('click',()=>showPrev(r,+b.dataset.k,back)));
+  $('mgPGo').addEventListener('click',()=>{saveBlob(xlsx(r.sheets),r.name);m.hidden=true;m.classList.remove('wide')});
+  $('mgPPr').addEventListener('click',()=>printReport(r));
+  $('mgBack').addEventListener('click',()=>{if(back)back();else{m.hidden=true;m.classList.remove('wide')}})}
 function setTools(){const x=$('xlsBtn');if(x)x.hidden=!READY||!['m1','m4','m3','m10'].includes(tab)||!(tab==='m3'?D.m3:tab==='m10'?D.m10occ&&D.m10io:D.m14)}
 
 /* ---------- SharePoint source (Microsoft Graph, sign-in with company account) ---------- */
@@ -1075,7 +1083,7 @@ async function listFiles(){const s=await (await G(`/sites/${CFG.host}:${CFG.site
   return (r.value||[]).filter(x=>x.file&&/\.xlsx?$/i.test(x.name)&&!/^~\$/.test(x.name)).map(x=>({id:x.id,drive:x.parentReference.driveId,name:x.name,mod:x.lastModifiedDateTime,
     by:(x.lastModifiedBy&&x.lastModifiedBy.user&&x.lastModifiedBy.user.displayName)||'',url:x['@microsoft.graph.downloadUrl']}))}
 const REFD=()=>ARCH||new Date().toLocaleDateString('en-CA');
-const dsl=s=>{const d=new Date(s+'T00:00:00Z');return `${d.getUTCDate()}/${MN[d.getUTCMonth()+1]}/${d.getUTCFullYear()}`};
+const dsl=s=>ds(s);
 const LH2=n=>`حركات يوم ${dsl(REFD())}`;
 const LH=last=>{const ref=ARCH||new Date().toLocaleDateString('en-CA');return last===ref?`حركات اليوم · ${ds(ref)}`:`ما في حركات مسجلة اليوم (${ds(ref)}) لسا · هاي حركات آخر يوم: <b>${ds(last)}</b>`};
 const fmtT=s=>{try{return new Date(s).toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'})}catch(e){return s}};
@@ -1110,8 +1118,8 @@ function renderCal(){const c=$('cal'),today=dayOf(new Date().toISOString()),sel=
   for(let i=0;i<42;i++){const d=new Date(start);d.setUTCDate(start.getUTCDate()+i);const k=d.toISOString().slice(0,10),inm=d.getUTCMonth()===m-1,ok=k===today||av.has(k);
     cells+=`<button type="button" class="cd${inm?'':' om'}${k===sel?' sel':''}${k===today?' td':''}" ${ok?`data-day="${k}"`:'disabled'}>${d.getUTCDate()}</button>`}
   const sd=new Date(sel+'T00:00:00Z');
-  c.innerHTML=`<div class="ch">${WDL[sd.getUTCDay()]}، ${sd.getUTCDate()} ${MN[sd.getUTCMonth()+1]} ${sd.getUTCFullYear()}</div>
-    <div class="cm"><b>${MN[m]} ${y}</b><span><button type="button" data-mv="-1" title="الشهر اللي قبل">▲</button><button type="button" data-mv="1" title="الشهر اللي بعد">▼</button></span></div>
+  c.innerHTML=`<div class="ch">${WDL[sd.getUTCDay()]}، ${ds(sel)}</div>
+    <div class="cm"><b>${p2(m)}/${y}</b><span><button type="button" data-mv="-1" title="الشهر اللي قبل">▲</button><button type="button" data-mv="1" title="الشهر اللي بعد">▼</button></span></div>
     <div class="cg">${WDS.map(w=>`<i>${w}</i>`).join('')}${cells}</div>
     <div class="cf"><button type="button" data-day="${today}">اليوم</button><small>${VERS===null?'عم بجهّز الأيام…':'الأيام الباهتة ما إلها بيانات'}</small></div>`}
 function setArchUI(){try{setTools()}catch(e){}const today=dayOf(new Date().toISOString());$('archLbl').textContent=ARCH?ds(ARCH):'اليوم · '+ds(today);
