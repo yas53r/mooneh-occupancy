@@ -94,6 +94,15 @@ tr.t td{font-weight:700}
 .mgbox label{display:block;font-size:13px;color:#9fb6c6;margin:10px 0 0}
 .mgbox select,.mgbox input{display:block;width:100%;margin-top:5px;background:#184572;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:9px 10px;font:inherit;font-size:14px;color-scheme:dark}
 .mgrow{display:flex;gap:10px}
+.mgbox[hidden]{display:none}.mgmt.wide{place-items:stretch center}
+.mgprev{width:min(1150px,96vw)!important;max-height:92vh;display:flex;flex-direction:column;padding:16px!important}
+.mgph{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.mgph .sub{margin:2px 0 0!important}
+.mgtabs{display:flex;gap:6px;margin:12px 0 8px;border-bottom:1px solid rgba(255,255,255,.12)}
+.mgtabs button{background:none;border:0;border-bottom:2px solid transparent;color:#9fb6c6;font:inherit;font-size:14px;padding:8px 12px;cursor:pointer}
+.mgtabs button.on{color:#fff;border-bottom-color:#00c7ed;font-weight:600}
+.mgbody{overflow:auto;flex:1;min-height:200px}.mgbody .scroll{overflow:visible}
+.mgt th{position:sticky;top:0;background:#12385d;z-index:1;white-space:nowrap}.mgt td{white-space:nowrap;padding:7px 10px}.mgt tr.gap td{height:10px;padding:0;border:0}
+.tool2.pv{border-color:rgba(0,199,237,.6);color:#00c7ed}
 .mgcl{margin-top:5px;max-height:220px;overflow:auto;background:#184572;border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:4px}
 .mgcl .ck{display:flex!important;align-items:center;gap:10px;margin:0!important;padding:7px 8px;border-radius:8px;color:#fff!important;font-size:14px!important;cursor:pointer}
 .mgcl .ck:hover{background:rgba(255,255,255,.08)}.mgcl .ck.all{border-bottom:1px solid rgba(255,255,255,.12);border-radius:8px 8px 0 0;font-weight:600}
@@ -986,11 +995,11 @@ function mgmtReport(w,d1,d2,cli){const C=Object.assign({},MG[w==='m1'||w==='m4'?
 function openMgmt(){const m=$('mgmt'),NMG={m1:'مونه 1',m4:'مونه 4',m14:'مونه 1 + مونه 4',m3:'مونه 3',m10:'مونه 10'},av=['m1','m4','m14','m3','m10'].filter(w=>(w==='m1'||w==='m4'||w==='m14')?D.m14:w==='m3'?D.m3:D.m10io);
   if(!av.length){setSt('لا يوجد بيانات حركات','err');return}
   const day=REFD(),w0=tab==='m3'?'m3':tab==='m10'?'m10':tab==='m4'?'m4':'m1';
-  m.innerHTML=`<div class="mgbox" role="dialog" aria-label="تقارير الإدارة"><h2>📊 تقارير الإدارة</h2><p class="sub">ملف Excel فيه شيتين للفترة المختارة: <b>تفصيلي يومي</b> (يوم بيوم)، و<b>تراكمي حسب العميل</b>.</p>
+  m.innerHTML=`<div class="mgbox mgprev" id="mgPrev" hidden></div><div class="mgbox" id="mgForm" role="dialog" aria-label="تقارير الإدارة"><h2>📊 تقارير الإدارة</h2><p class="sub">ملف Excel فيه شيتين للفترة المختارة: <b>تفصيلي يومي</b> (يوم بيوم)، و<b>تراكمي حسب العميل</b>.</p>
     <label>المستودع<select id="mgW">${av.map(w=>`<option value="${w}"${w===(av.includes(w0)?w0:av[0])?' selected':''}>${NMG[w]}</option>`).join('')}</select></label>
     <div class="mgrow"><label>من<input type="date" id="mgF" value="${day.slice(0,8)}01" max="${day}"></label><label>إلى<input type="date" id="mgD" value="${day}" max="${day}"></label></div>
     <label>العملاء <small id="mgCn"></small></label><div class="mgcl" id="mgC"></div>
-    <div class="mgact"><button type="button" class="btn" id="mgGo">⬇️ تنزيل التقرير</button><button type="button" class="tool2" id="mgX">إلغاء</button></div><p class="st" id="mgSt"></p></div>`;
+    <div class="mgact"><button type="button" class="btn" id="mgGo">⬇️ تنزيل التقرير</button><button type="button" class="tool2 pv" id="mgPv">👁️ معاينة</button><button type="button" class="tool2" id="mgX">إلغاء</button></div><p class="st" id="mgSt"></p></div>`;
   const fillC=()=>{const w=$('mgW').value,rc=(w==='m1'||w==='m4'||w==='m14')&&D.m14?D.m14.rooms.filter(r=>r[2]&&(w==='m14'||r[1]===+w.slice(1))).map(r=>r[2]):[],cs=[...new Set([...rc,...movs(w).map(x=>x.c)].filter(c=>c&&c!=='—'))].sort((a,b)=>a.localeCompare(b,'ar'));
     $('mgC').innerHTML=`<label class="ck all"><input type="checkbox" value="*" checked><span>الكل</span></label>`+cs.map(c=>`<label class="ck"><input type="checkbox" value="${esc(c)}"><span>${esc(c)}</span></label>`).join('');cnt()};
   function cnt(){const s=[...$('mgC').querySelectorAll('input:checked')].map(i=>i.value);$('mgCn').textContent=s.includes('*')||!s.length?'(الكل)':'('+s.length+' مختار)'}
@@ -999,8 +1008,23 @@ function openMgmt(){const m=$('mgmt'),NMG={m1:'مونه 1',m4:'مونه 4',m14:'
     else{if(i.checked)all.checked=false;else if(!others.some(o=>o.checked))all.checked=true}cnt()});
   fillC();$('mgW').addEventListener('change',fillC);
   $('mgX').addEventListener('click',()=>{m.hidden=true});
-  $('mgGo').addEventListener('click',()=>{let a=$('mgF').value,d=$('mgD').value;const ok=s=>/^\d{4}-\d{2}-\d{2}$/.test(s);if(!ok(a)||!ok(d)){$('mgSt').textContent='اختار تاريخ من وإلى';return}if(a>d)[a,d]=[d,a];
-    try{const r=mgmtReport($('mgW').value,a,d,(()=>{const s=[...$('mgC').querySelectorAll('input:checked')].map(i=>i.value);return !s.length||s.includes('*')?'*':s})());saveBlob(xlsx(r.sheets),r.name);m.hidden=true}catch(e){$('mgSt').textContent='ما قدرت أجهز الملف: '+(e.message||e)}});
+  const build=()=>{let a=$('mgF').value,d=$('mgD').value;const ok=s=>/^\d{4}-\d{2}-\d{2}$/.test(s);if(!ok(a)||!ok(d)){$('mgSt').textContent='اختار تاريخ من وإلى';return null}if(a>d)[a,d]=[d,a];
+    const s=[...$('mgC').querySelectorAll('input:checked')].map(i=>i.value),cli=!s.length||s.includes('*')?'*':s;
+    try{const r=mgmtReport($('mgW').value,a,d,cli);r.info={w:$('mgW').selectedOptions[0].textContent,a,d,cli};return r}catch(e){$('mgSt').textContent='ما قدرت أجهز التقرير: '+(e.message||e);return null}};
+  $('mgGo').addEventListener('click',()=>{const r=build();if(!r)return;saveBlob(xlsx(r.sheets),r.name);m.hidden=true});
+  $('mgPv').addEventListener('click',()=>{const r=build();if(!r)return;showPrev(r,0)});
+  function cellTxt(c){const o=c&&typeof c==='object'?c:{v:c};if(o.v==null||o.v==='')return '';if(typeof o.v==='number')return (o.s==='p'||o.s==='tp')?(o.v*100).toFixed(1)+'%':f(o.v);return esc(o.v)}
+  function sheetHtml(rows){const [h,...rs]=rows;return `<div class="scroll"><table class="dtab mgt"><thead><tr>${h.map(c=>`<th>${cellTxt(c)}</th>`).join('')}</tr></thead><tbody>${rs.map(r=>{const cs=r||[];
+      if(!cs.some(c=>cellTxt(c)!==''))return `<tr class="gap"><td colspan="${h.length}"></td></tr>`;const tot=cs.some(c=>c&&typeof c==='object'&&/^t/.test(c.s||''));
+      return `<tr${tot?' class="t"':''}>${h.map((_,i)=>{const c=cs[i],num=c!=null&&typeof (c&&typeof c==='object'?c.v:c)==='number';return `<td${num?' class="n"':''}>${cellTxt(c)}</td>`}).join('')}</tr>`}).join('')}</tbody></table></div>`}
+  function showPrev(r,k){const p=$('mgPrev'),I=r.info;$('mgForm').hidden=true;m.classList.add('wide');p.hidden=false;
+    p.innerHTML=`<div class="mgph"><div><h2>👁️ معاينة التقرير</h2><p class="sub">${esc(I.w)} · من ${ds(I.a)} إلى ${ds(I.d)} · ${I.cli==='*'?'كل العملاء':esc(I.cli.join('، '))}</p></div>
+      <div class="mgact" style="margin:0"><button type="button" class="btn" id="mgPGo">⬇️ تنزيل Excel</button><button type="button" class="tool2" id="mgBack">↩️ رجوع</button></div></div>
+      <div class="mgtabs">${r.sheets.map((s,i)=>`<button type="button" data-k="${i}" class="${i===k?'on':''}">${esc(s.name)} <small>(${Math.max(0,s.rows.length-1)})</small></button>`).join('')}</div>
+      <div class="mgbody">${sheetHtml(r.sheets[k].rows)}</div>`;
+    p.querySelectorAll('.mgtabs button').forEach(b=>b.addEventListener('click',()=>showPrev(r,+b.dataset.k)));
+    $('mgPGo').addEventListener('click',()=>{saveBlob(xlsx(r.sheets),r.name);m.hidden=true});
+    $('mgBack').addEventListener('click',()=>{p.hidden=true;m.classList.remove('wide');$('mgForm').hidden=false})}
   m.hidden=false}
 
 function setTools(){const x=$('xlsBtn');if(x)x.hidden=!READY||!['m1','m4','m3','m10'].includes(tab)||!(tab==='m3'?D.m3:tab==='m10'?D.m10occ&&D.m10io:D.m14)}
