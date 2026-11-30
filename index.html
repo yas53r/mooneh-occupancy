@@ -268,6 +268,11 @@ table th{background:#f5f5f5;color:#3d3d3d}table td,table th{border-color:#ececec
 @media(max-width:1000px){.mapwrap{grid-template-columns:1fr}.mapwrap .det{position:static;max-height:none}.mapwrap .det .dhint{margin:20px 0}}
 @media print{.mapwrap{display:block}}
 @media(max-width:1500px){.mapwrap{grid-template-columns:minmax(0,1fr) 340px}}
+
+.rmenu{min-width:360px!important}.rmenu .rit{display:flex!important;gap:10px;align-items:flex-start;width:100%}.rmenu .rit i{font-style:normal;font-size:18px;line-height:1.3}.rmenu .rit b{display:block;font-size:14.5px}.rmenu .rit small{display:block;color:#666;font-size:12px;font-weight:400;line-height:1.4}
+.seg{display:flex;flex-wrap:wrap;border:1px solid #bbb;border-radius:3px;overflow:hidden}.seg button{flex:1;border:0;border-inline-start:1px solid #ddd;background:#fff;padding:8px 6px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}.seg button:first-child{border:0}.seg button.on{background:#0072ed;color:#fff}
+.rpsh{display:flex;flex-direction:column;gap:2px;margin-top:4px}
+.rpsh .ck{display:flex!important;align-items:center;gap:8px;margin:3px 0!important;font-weight:400!important;font-size:14px}.rpsh .ck input{margin:0}
 </style>
 </head>
 <body>
@@ -1065,9 +1070,9 @@ function repM14(ws,cli){cli=cli||'*';const M=D.m14,day=REFD(),RW=ws.map(w=>rooms
     line('نسبة إشغال الطبالي',s=>s.cap?s.eq/s.cap:0,0,1),line('المساحة المتاحة (طبلية مكافئة)',s=>Math.round(s.cap-s.eq)),line('غرف ≥ 80%',s=>s.hi),
     line('المساحة م²',s=>Math.round(s.area)),line('الحجم م³',s=>Math.round(s.vol)),[],[SUB('الحالات: منخفض أقل من 50% · مثالي 50%–80% · قريب من الامتلاء 80%–100% · فوق السعة فوق 100%')]];
   const raw=new Map(M.rooms.map(r=>[r[0],r]));
-  const rows2=[H(['المستودع','رقم الغرفة','الطول م','العرض م','الارتفاع م','المساحة م²','الحجم م³','القدرة الاستيعابية 2.5','العميل','الصنف','طبالي 1.9','طبالي 2.5','مجموع الطبالي','المكافئ','نسبة الإشغال','الحالة'])];
-  ALL.forEach(r=>{const x=raw.get(r.n)||[];rows2.push(['مونه '+x[1],r.n,x[7]||'',x[8]||'',x[9]||'',r.area?+r.area.toFixed(1):'',r.vol?Math.round(r.vol):'',r.cap,r.c||'فارغة',r.k||'',r.b,r.a,r.a+r.b,+r.eq.toFixed(1),PC(r.cap?r.eq/r.cap:0),STN[r.s]])});
-  rows2.push([TT('الإجمالي'),TT(''),'','','','','',TN(sa.cap),TT(''),TT(''),TN(sa.b),TN(sa.a),TN(sa.a+sa.b),TN(Math.round(sa.eq)),TP(sa.cap?sa.eq/sa.cap:0),TT('')]);
+  const rows2=[H(['المستودع','رقم الغرفة','الطول م','العرض م','الارتفاع م','المساحة م²','الحجم م³','القدرة الاستيعابية 2.5','العميل','الصنف','طبالي 1.9','طبالي 2.5','مجموع الطبالي','المكافئ','نسبة الإشغال','الحالة','المساحة المتاحة (طبلية)'])];
+  ALL.forEach(r=>{const x=raw.get(r.n)||[];rows2.push(['مونه '+x[1],r.n,x[7]||'',x[8]||'',x[9]||'',r.area?+r.area.toFixed(1):'',r.vol?Math.round(r.vol):'',r.cap,r.c||'فارغة',r.k||'',r.b,r.a,r.a+r.b,+r.eq.toFixed(1),PC(r.cap?r.eq/r.cap:0),STN[r.s],Math.round(Math.max(0,r.cap-r.eq))])});
+  rows2.push([TT('الإجمالي'),TT(''),'','','','','',TN(sa.cap),TT(''),TT(''),TN(sa.b),TN(sa.a),TN(sa.a+sa.b),TN(Math.round(sa.eq)),TP(sa.cap?sa.eq/sa.cap:0),TT(''),TN(Math.round(ALL.reduce((x,r)=>x+Math.max(0,r.cap-r.eq),0)))]);
   const cl=new Map();ALL.filter(r=>r.c).forEach(r=>{const k=r.c+'|'+r.k,o=cl.get(k)||{c:r.c,k:r.k,rooms:[],a:0,b:0,eq:0,cap:0};o.rooms.push(r.n);o.a+=r.a;o.b+=r.b;o.eq+=r.eq;o.cap+=r.cap;cl.set(k,o)});
   const rows3=[H(['العميل','الصنف','الغرف','طبالي 1.9','طبالي 2.5','المكافئ','قدرة غرفه','نسبة إشغال غرفه','نسبة من المشغول','نسبة من '+(multi?'المستودعين':'المستودع')])];
   [...cl.values()].sort((a,b)=>b.eq-a.eq).forEach(o=>rows3.push([o.c,o.k,o.rooms.join('، '),o.b,o.a,+o.eq.toFixed(1),o.cap,PC(o.cap?o.eq/o.cap:0),PC(sa.eq?o.eq/sa.eq:0),PC(sa.cap?o.eq/sa.cap:0)]));
@@ -1075,7 +1080,7 @@ function repM14(ws,cli){cli=cli||'*';const M=D.m14,day=REFD(),RW=ws.map(w=>rooms
   const RN=new Map(ALL.map(r=>[r.n,r])),mv=(M.mv||[]).filter(m=>m[1]===day&&RN.has(m[0])),rows4=[H(['التاريخ','المستودع','الغرفة','العميل','الصنف','العملية','طبالي 1.9','طبالي 2.5','المجموع'])];
   mv.forEach(m=>{const r=RN.get(m[0]),w='مونه '+((raw.get(m[0])||[])[1]||'');if(m[2]+m[3])rows4.push([m[1],w,m[0],r.c||'',r.k||'','تنزيل',m[2],m[3],m[2]+m[3]]);if(m[4]+m[5])rows4.push([m[1],w,m[0],r.c||'',r.k||'','تحميل',m[4],m[5],m[4]+m[5]])});
   if(rows4.length===1)rows4.push(['لا يوجد حركات مسجلة يوم '+ds(day)]);
-  return {name:`Mooneh ${ws.join('+')} - ${day}.xlsx`,sheets:[{name:'تفاصيل المستودع',rows:rows1,widths:[32,...ws.map(()=>14),14]},{name:'الغرف',rows:rows2,widths:[10,9,8,8,9,10,10,12,22,16,10,10,11,10,11,16]},{name:'حسب العميل والصنف',rows:rows3,widths:[22,16,18,10,10,10,11,13,13,15]},{name:'حركات اليوم',rows:rows4,widths:[12,10,8,22,16,10,10,10,10]}]}}
+  return {name:`Mooneh ${ws.join('+')} - ${day}.xlsx`,sheets:[{name:'تفاصيل المستودع',rows:rows1,widths:[32,...ws.map(()=>14),14]},{name:'الغرف',rows:rows2,widths:[10,9,8,8,9,10,10,12,22,16,10,10,11,10,11,16,14]},{name:'حسب العميل والصنف',rows:rows3,widths:[22,16,18,10,10,10,11,13,13,15]},{name:'حركات اليوم',rows:rows4,widths:[12,10,8,22,16,10,10,10,10]}]}}
 function doExport(ws){try{const r=(tab==='m1'||tab==='m4')?repM14(ws||[tab==='m1'?1:4]):tab==='m3'?repM3():tab==='m10'?repM10():null;if(!r)return;r.ptitle='تقرير '+((tab==='m1'||tab==='m4')?'مونه '+(ws||[tab==='m1'?1:4]).join(' + مونه '):NAMES[tab]);r.psub='نهاية يوم '+ds(REFD());showPrev(r,0,null)}catch(e){setSt('ما قدرت أجهز الملف: '+(e.message||e),'err')}}
 function doPrint(ws){$('cal').hidden=true;$('pmenu').hidden=true;const both=ws&&ws.length>1;
   const lg=(document.querySelector('.brandbar img')||{}).src||'';
@@ -1202,57 +1207,86 @@ function repCeva(){const S=D.cevasp,X=D.cevatx,day=REFD(),rows1=[H(['النوع'
 function repSum(){const day=REFD(),rows=[H(['المستودع','نسبة الإشغال','الحالة','التفاصيل','تاريخ البيانات'])];
   stats().forEach(w=>rows.push([w.n,PC(w.p),LVN[w.s],f(w.occ)+' من '+f(w.cap)+' '+w.u+' · '+w.extra,w.dt||'']));
   return {name:`ملخص المستودعات - ${day}.xlsx`,sheets:[{name:'ملخص المستودعات',rows,widths:[14,14,18,50,14]}]}}
-const RP={
-  occ14:{n:'تقرير إشغال الغرف',wh:['m1','m4','m14'],cli:1,run:o=>repM14(W14(o.w),o.cli)},
-  status14:{n:'الغرف حسب الحالة',wh:['m1','m4','m14'],cli:1,run:o=>repStatus14(W14(o.w),o.cli)},
-  empty14:{n:'الغرف الفارغة والمساحة المتاحة',wh:['m1','m4','m14'],run:o=>repEmpty14(W14(o.w))},
-  mov:{n:'الحركات (تفصيلي وتراكمي)',wh:['m1','m4','m14','m3','m10'],cli:1,dates:1,run:o=>mgmtReport(o.w,o.a,o.d,o.cli)},
-  bycli14:{n:'الإشغال حسب العميل والصنف',wh:['m1','m4','m14'],cli:1,run:o=>{const r=repM14(W14(o.w),o.cli);r.sheets=[r.sheets[2]];return r}},
-  occ3:{n:'تقرير إشغال الهنجر',wh:['m3'],cli:1,run:o=>repM3(o.cli)},
-  rep3:{n:'الحركة حسب المندوب والناقلة',wh:['m3'],cli:1,dates:1,run:o=>repRep3(o.a,o.d,o.cli)},
-  bal3:{n:'الرصيد حسب العميل والصنف',wh:['m3'],cli:1,run:o=>{const r=repM3(o.cli);r.sheets=[r.sheets[1]];return r}},
-  occ10:{n:'تقرير إشغال المواقع',wh:['m10'],cli:1,run:o=>repM10(o.cli)},
-  bal10:{n:'الرصيد حسب العميل',wh:['m10'],cli:1,run:o=>{const r=repM10(o.cli);r.sheets=[r.sheets[1]];return r}},
-  ceva:{n:'إشغال CEVA والمشاريع',wh:['ceva'],run:o=>repCeva()},
-  sum:{n:'ملخص المستودعات',run:o=>repSum()},
-  alerts:{n:'التنبيهات النشطة',run:o=>repAlerts()},
-  trend:{n:'الإشغال اليومي',dates:1,run:o=>repTrend(o.a,o.d)},
-  client:{n:'كشف العميل',cli:1,dates:1,run:o=>repClient(o.a,o.d,o.cli)}};
-const PR14={list:['occ14','status14','empty14','|','mov','bycli14'],prim:{occ:'occ14',map:'occ14',mov:'mov',more:'bycli14'}};
-const PAGE_R={m1:PR14,m4:PR14,m3:{list:['occ3','|','mov','rep3','bal3'],prim:{occ:'occ3',mov:'mov',more:'bal3'}},m10:{list:['occ10','|','mov','bal10'],prim:{occ:'occ10',mov:'mov',more:'bal10'}},
-  ceva:{list:['ceva'],prim:{occ:'ceva',more:'ceva'}},sum:{list:['sum'],prim:'sum'},alerts:{list:['alerts'],prim:'alerts'},trend:{list:['trend'],prim:'trend'},client:{list:['client','mov'],prim:'client'}};
-const primRep=()=>{const p=PAGE_R[tab];if(!p)return null;return typeof p.prim==='string'?p.prim:p.prim[PSUB]||p.list[0]};
+/* ---------- 5 consolidated reports ---------- */
 function clientsOf(w){const S=new Map(),add=n=>{if(n&&n!=='—'&&!S.has(cn(n)))S.set(cn(n),n)};
   const ws=w==='all'?['m14','m3','m10']:[w];ws.forEach(x=>{
     if((x==='m1'||x==='m4'||x==='m14')&&D.m14){D.m14.rooms.filter(r=>x==='m14'||r[1]===+x.slice(1)).forEach(r=>add(r[2]));movs(x).forEach(m=>add(m.c))}
     if(x==='m3'&&D.m3){D.m3.bal.forEach(b=>add(b[0]));movs('m3').forEach(m=>add(m.c))}
     if(x==='m10'&&D.m10occ){D.m10occ.clients.forEach(c=>add(c[0]));const ks=new Set(D.m10occ.clients.map(c=>nk(c[0])));movs('m10').forEach(m=>{if(!ks.has(nk(m.c)))add(m.c)})}});
   return [...S.values()].sort((a,b)=>a.localeCompare(b,'ar'))}
-function rpDefaults(id){const s=RP[id],day=REFD();let w=s.wh?(s.wh.includes(tab)?tab:s.wh[0]):'';return {w,a:day.slice(0,8)+'01',d:day,cli:'*'}}
-function rpRun(id,o){const s=RP[id],r=s.run(o);const wn=s.wh?WN[o.w]:'';r.ptitle=s.n+(wn?' · '+wn:'');
-  r.psub=[s.dates?('من '+ds(o.a)+' إلى '+ds(o.d)):(ARCH?'نهاية يوم '+ds(ARCH):'بيانات '+ds(REFD())),s.cli?(o.cli==='*'?'كل العملاء':o.cli.join('، ')):''].filter(Boolean).join(' · ');return r}
+
+const WALL=['all','m1','m4','m14','m3','m10'];WN.all='كل المستودعات';
+const hasW=w=>w==='all'?true:w==='ceva'?!!D.cevasp:w==='m3'?!!D.m3:w==='m10'?!!D.m10occ:!!D.m14;
+function occRep(o){if(o.w==='ceva')return repCeva();if(o.w==='m3')return repM3(o.cli);if(o.w==='m10')return repM10(o.cli);return repM14(W14(o.w),o.cli)}
+function movRep(o){const r=mgmtReport(o.w,o.a,o.d,o.cli);r.sheets=[r.sheets[0]];r.sheets[0].name='الحركات اليومية';if(o.w==='m3')r.sheets.push(...repRep3(o.a,o.d,o.cli).sheets);
+  r.name=`الحركات اليومية - ${WN[o.w]} - ${o.a===o.d?o.a:o.a+' إلى '+o.d}.xlsx`;return r}
+function clientRep(o){const ws=o.w==='all'?['m14','m3','m10']:[o.w],L=o.cli==='*'?clientsOf(o.w==='all'?'all':o.w):o.cli,day=REFD();
+  const B=[],MV=[];/* B: {c,wh,loc,k,q,p} current pallets */
+  ws.forEach(w=>{
+    if((w==='m14'||w==='m1'||w==='m4')&&D.m14)W14(w).forEach(n=>roomsOf(D.m14,n).filter(r=>r.c&&cliHas(L,r.c)).forEach(r=>B.push({c:r.c,wh:'مونه '+n,loc:'غرفة '+r.n,k:r.k||'',q:r.a+r.b,p:r.cap?r.eq/r.cap:''})));
+    if(w==='m3'&&D.m3)D.m3.bal.filter(b=>cliHas(L,b[0])).forEach(b=>{const q=Math.max(0,b[2]+b[3]-b[4]);if(q)B.push({c:b[0],wh:'مونه 3',loc:'الهنجر',k:b[1],q,p:''})});
+    if(w==='m10'&&D.m10occ){const s=repM10(L).sheets[1].rows.slice(1,-1).filter(r=>typeof r[5]==='number'&&r[5]>0);s.forEach(r=>B.push({c:r[0],wh:'مونه 10',loc:'مواقع',k:r[1]||'',q:r[5],p:''}))}
+    movs(w).filter(m=>cliHas(L,m.c)).forEach(m=>MV.push({...m,wn:w==='m3'||w==='m10'?WN[w]:m.wh}))});
+  const canon=c=>{const x=L.find(l=>cn(l)===cn(c)||nk(l)===nk(c));return x||c};B.forEach(b=>b.c=canon(b.c));MV.forEach(m=>m.c=canon(m.c));
+  const byc=(a,b)=>a.c.localeCompare(b.c,'ar');
+  /* sheet 1: balance */
+  const s1=[H(['العميل','المستودع','الموقع','الصنف','الطبالي','نسبة إشغال الموقع'])],cs=[...new Set(B.map(b=>b.c))].sort((a,b)=>a.localeCompare(b,'ar'));
+  cs.forEach(c=>{const X=B.filter(b=>b.c===c);X.forEach(b=>s1.push([b.c,b.wh,b.loc,b.k,b.q,b.p===''?'':PC(b.p)]));s1.push([TT('إجمالي '+c),TT(''),TT(X.length+' مواقع'),TT(''),TN(X.reduce((a,b)=>a+b.q,0)),TT('')],[])});
+  if(!B.length)s1.push(['لا يوجد رصيد للعملاء المختارين']);else if(cs.length>1)s1.push([TT('الإجمالي الكلي'),TT(''),TT(''),TT(''),TN(B.reduce((a,b)=>a+b.q,0)),TT('')]);
+  /* sheet 2: detailed movements by day */
+  const P=MV.filter(m=>m.d>=o.a&&m.d<=o.d).sort((a,b)=>a.d.localeCompare(b.d)||byc(a,b)),s2=[H(['التاريخ','العميل','المستودع','الغرفة','الصنف','العملية','طبالي 1.9','طبالي 2.5','الطبالي','المندوب','نوع الناقلة'])];
+  const dd=[...new Set(P.map(m=>m.d))],sm=(X,op)=>X.filter(m=>m.op===op).reduce((a,m)=>a+m.q,0);
+  dd.forEach(d=>{const X=P.filter(m=>m.d===d);X.forEach(m=>s2.push([m.d,m.c,m.wn,m.room||'',m.k||'',OPN(m.op),m.q19??'',m.q25??'',m.q,m.rep||'',m.veh||'']));
+    s2.push([TT('يوم '+ds(d)+' · تنزيل '+f(sm(X,0))+' · تحميل '+f(sm(X,1))),TT(''),TT(''),TT(''),TT(''),TT(''),TT(''),TT(''),TN(X.reduce((a,m)=>a+m.q,0)),TT(''),TT('')],[])});
+  if(!P.length)s2.push(['لا يوجد حركات من '+ds(o.a)+' لحد '+ds(o.d)]);else s2.push([TT('إجمالي الفترة · تنزيل '+f(sm(P,0))+' · تحميل '+f(sm(P,1))),TT(''),TT(''),TT(''),TT(''),TT(''),TT(''),TT(''),TN(P.reduce((a,m)=>a+m.q,0)),TT(''),TT('')]);
+  /* sheet 3: cumulative opening + in - out = closing, per client / warehouse / category */
+  const G=new Map(),key=(c,w,k)=>c+'|'+w+'|'+(w==='مونه 10'?'':k),g=(c,w,k)=>{const K=key(c,w,k);if(!G.has(K))G.set(K,{c,w,k:w==='مونه 10'?k:k,now:0,i:0,u:0,after:0});return G.get(K)};
+  B.forEach(b=>{g(b.c,b.wh,b.k).now+=b.q});MV.forEach(m=>{if(m.d<o.a)return;const x=g(m.c,m.wn,m.k||'');if(!x.k&&m.k)x.k=m.k;const s=m.op?-m.q:m.q;if(m.d>o.d)x.after+=s;else if(m.op)x.u+=m.q;else x.i+=m.q});
+  const s3=[H(['العميل','المستودع','الصنف','رصيد '+ds(o.a)+' (افتتاحي)','تنزيل','تحميل','رصيد '+ds(o.d)])],R3=[...G.values()].map(x=>{const cl=x.now-x.after;return {...x,cl,op:cl-x.i+x.u}}),tr=(lab,X)=>[TT(lab),TT(''),TT(''),TN(X.reduce((a,x)=>a+x.op,0)),TN(X.reduce((a,x)=>a+x.i,0)),TN(X.reduce((a,x)=>a+x.u,0)),TN(X.reduce((a,x)=>a+x.cl,0))];
+  [...new Set(R3.map(x=>x.c))].sort((a,b)=>a.localeCompare(b,'ar')).forEach(c=>{const X=R3.filter(x=>x.c===c).sort((a,b)=>a.w.localeCompare(b.w)||a.k.localeCompare(b.k,'ar'));X.forEach(x=>s3.push([x.c,x.w,x.k,x.op,x.i,x.u,x.cl]));s3.push(tr('إجمالي '+c,X),[])});
+  if(!R3.length)s3.push(['لا يوجد بيانات']);else s3.push(tr('الإجمالي الكلي',R3));
+  s3.push([],[SUB('الافتتاحي = رصيد بداية الفترة · رصيد آخر الفترة = الافتتاحي + تنزيل − تحميل'+(o.d>=day?' (ولازم يطابق شيت الرصيد الحالي)':''))]);
+  return {name:`تقرير العميل - ${o.cli==='*'?'كل العملاء':L.length<=2?L.join(' و'):L.length+' عملاء'} - ${WN[o.w]} - ${o.a} إلى ${o.d}.xlsx`.replace(/[\\/:*?"<>|]/g,'-'),
+    sheets:[{name:'الرصيد الحالي',rows:s1,widths:[24,10,12,20,10,16]},{name:'الحركات التفصيلية',rows:s2,widths:[12,24,10,8,18,10,10,10,10,16,14]},{name:'التراكمي',rows:s3,widths:[24,10,20,18,10,10,18]}]}}
+function trendRep(o){const r=repTrend(o.a,o.d),S=series(),mon=new Map();Object.keys(S).forEach(k=>S[k].pts.forEach(p=>{const m=p[0].slice(0,7),K=k+'|'+m,e=mon.get(K)||{n:S[k].n,m,s:0,c:0,mx:0,last:0};e.s+=p[1];e.c++;e.mx=Math.max(e.mx,p[1]);e.last=p[1];mon.set(K,e)}));
+  const rows=[H(['المستودع','الشهر','متوسط الإشغال','أعلى إشغال','آخر يوم','عدد الأيام'])];[...mon.values()].sort((a,b)=>a.n.localeCompare(b.n,'ar')||a.m.localeCompare(b.m)).forEach(e=>rows.push([e.n,e.m.slice(5)+'/'+e.m.slice(0,4),PC(e.s/e.c),PC(e.mx),PC(e.last),e.c]));
+  r.sheets.push({name:'المقارنة الشهرية',rows,widths:[12,10,14,12,10,10]});return r}
+function sumRep(){const a=repSum(),b=repAlerts();return {name:`ملخص المستودعات والتنبيهات - ${REFD()}.xlsx`,sheets:[a.sheets[0],b.sheets[0]]}}
+const RP={
+  occ:{n:'تقرير الإشغال',ic:'🏬',d:'الملخص · الغرف/المواقع مع الحالة والمساحة المتاحة · حسب العميل والصنف',wh:['m1','m4','m14','m3','m10','ceva'],cli:1,run:occRep},
+  client:{n:'تقرير العميل',ic:'👤',d:'الرصيد الحالي + الحركات التفصيلية + التراكمي · لعميل أو أكثر',wh:WALL,cli:1,dates:1,sh:['الرصيد الحالي (مواقع التخزين)','الحركات التفصيلية','التراكمي حسب العميل والصنف'],run:clientRep},
+  mov:{n:'تقرير الحركات اليومية',ic:'🚚',d:'كل حركات المستودع يوم بيوم مع مجاميع اليوم (والمندوب والناقلة لمونه 3)',wh:['m1','m4','m14','m3','m10'],cli:1,dates:1,run:movRep},
+  sum:{n:'ملخص المستودعات والتنبيهات',ic:'📋',d:'نسبة كل مستودع وحالته + التنبيهات النشطة',g:1,run:sumRep},
+  trend:{n:'الإشغال اليومي',ic:'📈',d:'نسبة كل مستودع يوم بيوم + المقارنة الشهرية',g:1,dates:1,run:trendRep}};
+const PRIM={occ:'occ',map:'occ',more:'occ',mov:'mov'};
+const primRep=()=>['m1','m4','m3','m10','ceva'].includes(tab)?(tab==='ceva'?'occ':PRIM[PSUB]||'occ'):{sum:'sum',alerts:'sum',trend:'trend',client:'client'}[tab]||null;
+function rpDefaults(id){const s=RP[id],day=REFD(),w=s.wh?(s.wh.includes(tab)?tab:s.wh[0]):'';return {w,a:day.slice(0,8)+'01',d:day,cli:id==='client'&&tab==='client'&&CLI?[CLI]:'*',sh:null}}
+function rpRun(id,o){const s=RP[id],r=s.run(o);if(o.sh)r.sheets=r.sheets.filter((_,i)=>o.sh.includes(i));if(!r.sheets.length)throw new Error('اختار شيت واحد على الأقل');
+  const wn=s.wh?WN[o.w]:'';r.ptitle=s.n+(wn?' · '+wn:'');
+  r.psub=[s.dates?('من '+ds(o.a)+' إلى '+ds(o.d)):(ARCH?'نهاية يوم '+ds(ARCH):'بيانات '+ds(REFD())),s.cli&&o.w!=='ceva'?(o.cli==='*'?'كل العملاء':o.cli.join('، ')):''].filter(Boolean).join(' · ');return r}
 function rpQuick(mode){const id=primRep();if(!id)return;try{const r=rpRun(id,rpDefaults(id));mode==='xls'?saveBlob(xlsx(r.sheets),r.name):showPrev(r,0,null)}catch(e){setSt('ما قدرت أجهز التقرير: '+(e.message||e),'err')}}
-function renderRMenu(){const p=PAGE_R[tab],m=$('rmenu');if(!p){m.innerHTML='<div class="rg">لا يوجد تقارير</div>';return}
-  m.innerHTML=`<div class="rg">تقارير ${esc(NAMES[tab]||'')}</div>`+p.list.map(id=>id==='|'?'<hr>':`<button type="button" data-r="${id}">${esc(RP[id].n)}</button>`).join('')+'<hr><button type="button" data-r="*">📂 كل التقارير…</button>'}
-function openReport(id,all){const m=$('mgmt');m.classList.remove('wide');const ids=Object.keys(RP).filter(k=>{const s=RP[k];return !s.wh||s.wh.some(w=>w==='ceva'?D.cevasp:(w==='m3'?D.m3:w==='m10'?D.m10occ:D.m14))});
-  m.innerHTML=`<div class="mgbox mgprev" id="mgPrev" hidden></div><div class="mgbox" id="mgForm" role="dialog"><h2>📊 التقارير</h2>
-    ${all?`<label>التقرير<select id="rpS">${ids.map(k=>`<option value="${k}"${k===id?' selected':''}>${esc(RP[k].n)}</option>`).join('')}</select></label>`:`<p class="sub" style="font-size:15px;color:#1a1a1a;font-weight:600">${esc(RP[id].n)}</p>`}
-    <div id="rpF"></div><div class="mgact"><button type="button" class="tool2 pv" id="rpPv">👁️ معاينة</button><button type="button" class="tool2 pv" id="rpPr">🖨️ طباعة</button><button type="button" class="btn" id="rpX">⬇️ Excel</button><button type="button" class="tool2" id="rpC">إلغاء</button></div><p class="st" id="mgSt"></p></div>`;
-  const cur=()=>all?$('rpS').value:id;
-  const fields=()=>{const k=cur(),s=RP[k],o=rpDefaults(k);
-    $('rpF').innerHTML=(s.wh&&s.wh.length?`<label>المستودع<select id="rpW">${s.wh.filter(w=>w==='ceva'?D.cevasp:(w==='m3'?D.m3:w==='m10'?D.m10occ:D.m14)).map(w=>`<option value="${w}"${w===o.w?' selected':''}>${WN[w]}</option>`).join('')}</select></label>`:'')+
-      (s.dates?`<div class="mgrow"><label>من<input type="date" id="rpA" value="${o.a}" max="${o.d}"></label><label>إلى<input type="date" id="rpD" value="${o.d}" max="${o.d}"></label></div>`:'')+
-      (s.cli?`<label>العملاء <small id="mgCn"></small></label><div class="mgcl" id="mgC"></div>`:'');
-    if(s.cli)fillC();if($('rpW'))$('rpW').addEventListener('change',fillC)};
-  const fillC=()=>{if(!$('mgC'))return;const k=cur(),w=$('rpW')?$('rpW').value:'all',cs=clientsOf(k==='client'?'all':w);
-    $('mgC').innerHTML=`<label class="ck all"><input type="checkbox" value="*" checked><span>الكل</span></label>`+cs.map(c=>`<label class="ck"><input type="checkbox" value="${esc(c)}"><span>${esc(c)}</span></label>`).join('');cnt()};
-  const cnt=()=>{const s=[...$('mgC').querySelectorAll('input:checked')].map(i=>i.value);$('mgCn').textContent=s.includes('*')||!s.length?'(الكل)':'('+s.length+' مختار)'};
-  m.querySelector('#mgForm').addEventListener('change',e=>{const i=e.target;if(i.type!=='checkbox'||!$('mgC'))return;const al=$('mgC').querySelector('input[value="*"]'),ot=[...$('mgC').querySelectorAll('input:not([value="*"])')];
-    if(i===al){if(al.checked)ot.forEach(o=>o.checked=false);else if(!ot.some(o=>o.checked))al.checked=true}else{if(i.checked)al.checked=false;else if(!ot.some(o=>o.checked))al.checked=true}cnt()});
-  if(all)$('rpS').addEventListener('change',fields);fields();
-  const build=()=>{const k=cur(),s=RP[k],o=rpDefaults(k);if($('rpW'))o.w=$('rpW').value;if(s.dates){o.a=$('rpA').value;o.d=$('rpD').value;if(!isoD.test(o.a)||!isoD.test(o.d)){$('mgSt').textContent='اختار تاريخ من وإلى';return null}if(o.a>o.d)[o.a,o.d]=[o.d,o.a]}
-    if(s.cli){const sel=[...$('mgC').querySelectorAll('input:checked')].map(i=>i.value);o.cli=!sel.length||sel.includes('*')?'*':sel}
-    try{return rpRun(k,o)}catch(e){$('mgSt').textContent='ما قدرت أجهز التقرير: '+(e.message||e);return null}};
+function renderRMenu(){const m=$('rmenu'),it=k=>`<button type="button" class="rit" data-r="${k}"><i>${RP[k].ic}</i><span><b>${esc(RP[k].n)}</b><small>${esc(RP[k].d)}</small></span></button>`;
+  m.innerHTML='<div class="rg">التقارير</div>'+Object.keys(RP).filter(k=>!RP[k].g).map(it).join('')+'<hr><div class="rg">الإدارة</div>'+Object.keys(RP).filter(k=>RP[k].g).map(it).join('')}
+function openReport(id){const m=$('mgmt'),s=RP[id],o=rpDefaults(id);m.classList.remove('wide');
+  const ws=(s.wh||[]).filter(hasW);if(ws.length&&!ws.includes(o.w))o.w=ws[0];
+  m.innerHTML=`<div class="mgbox mgprev" id="mgPrev" hidden></div><div class="mgbox" id="mgForm" role="dialog"><h2>${s.ic} ${esc(s.n)}</h2><p class="sub">${esc(s.d)}</p>
+    ${ws.length?`<label>المستودع</label><div class="seg" id="rpW">${ws.map(w=>`<button type="button" data-w="${w}" class="${w===o.w?'on':''}">${(w==='all'?'الكل':WN[w].replace('مونه 1 + مونه 4','مونه 1+4'))}</button>`).join('')}</div>`:''}
+    ${s.dates?`<div class="mgrow"><label>من<input type="date" id="rpA" value="${o.a}" max="${o.d}"></label><label>إلى<input type="date" id="rpD" value="${o.d}" max="${o.d}"></label></div>`:''}
+    ${s.cli?`<div id="rpCw"><label>العملاء <small id="mgCn"></small></label><div class="mgcl" id="mgC"></div></div>`:''}
+    ${s.sh?`<label>الشيتات</label><div class="mgcl rpsh" style="max-height:none">${s.sh.map((n,i)=>`<label class="ck"><input type="checkbox" data-sh="${i}" checked><span>${esc(n)}</span></label>`).join('')}</div>`:''}
+    <div class="mgact"><button type="button" class="tool2 pv" id="rpPv">👁️ معاينة</button><button type="button" class="tool2 pv" id="rpPr">🖨️ طباعة</button><button type="button" class="btn" id="rpX">⬇️ Excel</button><button type="button" class="tool2" id="rpC">إلغاء</button></div><p class="st" id="mgSt"></p></div>`;
+  const curW=()=>{const b=m.querySelector('#rpW .on');return b?b.dataset.w:''};
+  const fillC=()=>{if(!$('mgC'))return;const w=curW();$('rpCw').hidden=w==='ceva';const cs=clientsOf(w||'all'),pre=o.cli==='*'?[]:o.cli.map(cn);
+    $('mgC').innerHTML=`<label class="ck all"><input type="checkbox" value="*"${pre.length?'':' checked'}><span>الكل</span></label>`+cs.map(c=>`<label class="ck"><input type="checkbox" value="${esc(c)}"${pre.includes(cn(c))?' checked':''}><span>${esc(c)}</span></label>`).join('');cnt()};
+  const cnt=()=>{const x=[...$('mgC').querySelectorAll('input:checked')].map(i=>i.value);$('mgCn').textContent=x.includes('*')||!x.length?'(الكل)':'('+x.length+' مختار)'};
+  if($('rpW'))$('rpW').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;m.querySelectorAll('#rpW button').forEach(x=>x.classList.toggle('on',x===b));fillC()});
+  if($('mgC'))$('mgC').addEventListener('change',e=>{const i=e.target,al=$('mgC').querySelector('input[value="*"]'),ot=[...$('mgC').querySelectorAll('input:not([value="*"])')];
+    if(i===al){if(al.checked)ot.forEach(x=>x.checked=false);else if(!ot.some(x=>x.checked))al.checked=true}else{if(i.checked)al.checked=false;else if(!ot.some(x=>x.checked))al.checked=true}cnt()});
+  fillC();
+  const build=()=>{const q=rpDefaults(id);q.w=curW();if(s.dates){q.a=$('rpA').value;q.d=$('rpD').value;if(!isoD.test(q.a)||!isoD.test(q.d)){$('mgSt').textContent='اختار تاريخ من وإلى';return null}if(q.a>q.d)[q.a,q.d]=[q.d,q.a]}
+    if(s.cli&&q.w!=='ceva'){const x=[...$('mgC').querySelectorAll('input:checked')].map(i=>i.value);q.cli=!x.length||x.includes('*')?'*':x}else q.cli='*';
+    if(s.sh)q.sh=[...m.querySelectorAll('[data-sh]:checked')].map(i=>+i.dataset.sh);
+    try{return rpRun(id,q)}catch(e){$('mgSt').textContent='ما قدرت أجهز التقرير: '+(e.message||e);return null}};
   $('rpC').addEventListener('click',()=>{m.hidden=true});
   $('rpX').addEventListener('click',()=>{const r=build();if(r){saveBlob(xlsx(r.sheets),r.name);m.hidden=true}});
   $('rpPr').addEventListener('click',()=>{const r=build();if(r)printReport(r)});
