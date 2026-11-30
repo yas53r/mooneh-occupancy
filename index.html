@@ -246,6 +246,28 @@ table th{background:#f5f5f5;color:#3d3d3d}table td,table th{border-color:#ececec
 #sres button{display:flex;flex-direction:column;align-items:flex-start;width:100%;border:0;background:none;padding:8px 12px;cursor:pointer;font:inherit;text-align:start}#sres button:hover{background:#eef4ff}#sres small{color:#666}#sres .none{padding:10px 12px;color:#666}
 @media(max-width:600px){#srch{width:140px!important;min-width:0!important}#uav{display:none!important}}
 .fp .rm{border:1px solid #1a1a1a!important;border-radius:6px!important}.fp .rm.sel,.fp .rm:focus-visible{outline:2px solid #0072ed;outline-offset:1px}.fp{border:1px solid #1a1a1a!important}
+
+/* floor plan: aisles, loading area, docks, detail panel */
+.fp .corr{background:repeating-linear-gradient(90deg,#fff 0 18px,#fff 18px 30px),#fff;border:1px dashed #1a1a1a;border-radius:4px;position:relative;color:#1a1a1a;font-size:12px;font-weight:700}
+.fp .corr::before{content:"";position:absolute;inset-inline:12px;top:50%;border-top:2px dashed #b5b5b5}.fp .corr span{position:relative;background:#fff;padding:0 10px;letter-spacing:1px}
+.fp .load{background:repeating-linear-gradient(45deg,#fff7d6 0 10px,#ffe9a3 10px 20px);border:1px solid #1a1a1a;border-radius:4px}.fp .load span{color:#6b4e00;font-size:13px;letter-spacing:1px}
+.fp .docks{gap:6px;padding:0 0 0 4px}.fp .dock{background:#1f2a36;border:1px solid #1a1a1a;color:#fff;border-radius:4px 0 0 4px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;max-height:70px;border-inline-end:5px solid #e8a100}.fp .dock b{font-size:15px;line-height:1}.fp .dock small{font-size:10px;opacity:.8}
+.det{background:#fff!important;border:1px solid #1a1a1a!important;border-radius:6px!important;padding:18px 20px!important;font-size:15px!important;min-height:120px}
+.det .dhint{margin:30px 0;text-align:center;color:#666;font-size:15px}
+.det .dh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.det h3{margin:0;font-size:24px}.det .dh p{margin:4px 0 0;color:#444;font-size:16px}
+.det .dst{padding:6px 14px;border-radius:999px;font-weight:700;font-size:15px;border:1px solid #1a1a1a}
+.det .dbar{position:relative;height:12px;background:#eee;border-radius:6px;margin:14px 0 4px;overflow:hidden}.det .dbar i{display:block;height:100%}.det .dbar em{position:absolute;top:0;bottom:0;border-inline-start:2px dashed #1a1a1a}
+.det h4{margin:16px 0 8px;font-size:14px;color:#0054b1;border-bottom:1px solid #e3e3e3;padding-bottom:4px}
+.det .dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}.det .df{background:#f7f7f7;border:1px solid #e3e3e3;border-radius:4px;padding:8px 10px}.det .df span{display:block;color:#666;font-size:12.5px}.det .df b{font-size:18px}
+.det .df.bad b{color:var(--bad)}.det .df.warn b{color:var(--warn)}.det .df.ok b{color:#00875a}.det .df.low b{color:#e5484d}.det table{margin-top:10px;font-size:14px}
+
+.mapwrap{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;align-items:start}.mapl{min-width:0}
+.mapwrap .det{margin-top:0!important;position:sticky;top:12px;max-height:calc(100vh - 150px);overflow:auto;padding:16px!important}
+.mapwrap .det .dg{grid-template-columns:repeat(2,minmax(0,1fr))}.mapwrap .det h3{font-size:22px}.mapwrap .det .df b{font-size:17px}
+.mapwrap .det .dhint{margin:120px 10px}
+@media(max-width:1000px){.mapwrap{grid-template-columns:1fr}.mapwrap .det{position:static;max-height:none}.mapwrap .det .dhint{margin:20px 0}}
+@media print{.mapwrap{display:block}}
+@media(max-width:1500px){.mapwrap{grid-template-columns:minmax(0,1fr) 340px}}
 </style>
 </head>
 <body>
@@ -657,9 +679,9 @@ const FP={
 function floorPlan(wh,R){const P=FP[wh];if(!P)return '';
   const tile=r=>`<button type="button" class="rm" data-n="${r.n}" style="background:${STC[r.s][0]};color:${STC[r.s][1]}" aria-label="غرفة ${r.n}"><b>${r.n}</b><small>${r.c?esc(r.c):'فارغة'}</small>${r.k?`<small>${esc(r.k)}</small>`:''}${r.s?`<small class="tp"><b>${f(r.a+r.b)}</b><i> طبلية</i></small>`:''}<span class="pc2">${r.s?Math.round(r.p*100)+'%':f(r.cap)+' سعة'}</span></button>`;
   let h=`<div class="fpw"><div class="fp" style="grid-template-columns:${P.cols.map(c=>c+'fr').join(' ')};grid-template-rows:${P.rows.map(r=>(r<40?r:Math.round(r*1.3))+'px').join(' ')}">`;
-  P.corr.forEach(c=>h+=`<div class="corr" style="grid-column:${c[0]}/${c[1]};grid-row:${c[2]}">${c[3]}</div>`);
-  P.load.forEach((l,i)=>h+=`<div class="load" style="grid-column:${l[0]}/${l[1]};grid-row:${l[2]}/${l[3]}">${i===0?'<span>LOADING AREA</span>':''}</div>`);
-  const d=P.docks;h+=`<div class="docks" style="grid-column:${d[0]}/${d[1]};grid-row:${d[2]}/${d[3]}">${Array.from({length:d[4]},(_,i)=>`<div class="dock">رصيف ${d[4]-i}</div>`).join('')}</div>`;
+  P.corr.forEach(c=>h+=`<div class="corr" style="grid-column:${c[0]}/${c[1]};grid-row:${c[2]}"><span>ممر ${c[3]}</span></div>`);
+  P.load.forEach((l,i)=>h+=`<div class="load" style="grid-column:${l[0]}/${l[1]};grid-row:${l[2]}/${l[3]}">${i===0?'<span>منطقة التحميل والتنزيل</span>':''}</div>`);
+  const d=P.docks;h+=`<div class="docks" style="grid-column:${d[0]}/${d[1]};grid-row:${d[2]}/${d[3]}">${Array.from({length:d[4]},(_,i)=>`<div class="dock"><b>${d[4]-i}</b><small>رصيف</small></div>`).join('')}</div>`;
   R.forEach(r=>{const p=P.rooms[r.n];if(!p)return;const w=P.cols.slice(p[0]-1,p[1]-1).reduce((a,b)=>a+b,0);let x=tile(r).replace('style="','style="grid-column:'+p[0]+'/'+p[1]+';grid-row:'+p[2]+'/'+p[3]+';');const hh=P.rows.slice(p[2]-1,p[3]-1).reduce((a,b)=>a+b,0);if(w<90||hh<95)x=x.replace('class="rm"','class="rm sm"');h+=x});
   h+='</div></div>';const extra=R.filter(r=>!P.rooms[r.n]);
   if(extra.length)h+=`<p class="note">غرف مش على المخطط:</p><div class="rooms">${extra.map(tile).join('')}</div>`;
@@ -685,10 +707,10 @@ function viewWH(wh){
       <div class="kpi"><span>غرف قريبة من الامتلاء أو فوق السعة</span><b class="${hi.length?'warn':''}">${hi.length}</b><small>من 80% وفوق</small></div>
       <div class="kpi"><span>المساحة (م²)</span><b>${f(R.reduce((a,r)=>a+r.area,0))}</b><small>الحجم ${f(R.reduce((a,r)=>a+r.vol,0))} م³ · ${CL.length} عملاء</small></div>
     </div></section>
-  <div class="stack"><section class="card"><h2>خريطة الغرف</h2><p class="sub">مخطط المستودع حسب مواقع الغرف الفعلية. بالضغط على الغرفة يتم إظهار المعلومات.</p>
-      ${FP[wh]?floorPlan(wh,R):`<div class="rooms">${R.map(r=>`<button type="button" class="rm" data-n="${r.n}" style="flex:${(r.area||100).toFixed(0)} 1 ${((r.area||100)*.75).toFixed(0)}px;background:${STC[r.s][0]};color:${STC[r.s][1]}" aria-label="غرفة ${r.n}"><b>${r.n}</b><small>${r.c?esc(r.c):'فارغة'}</small><small>${r.s?Math.round(r.p*100)+'%':f(r.cap)+' سعة'}</small></button>`).join('')}<span style="flex:100000 1 0"></span></div>`}
+  <div class="stack"><section class="card"><h2>خريطة الغرف</h2><p class="sub">مخطط المستودع حسب مواقع الغرف الفعلية. بالضغط على الغرفة بتطلع تفاصيلها جنب المخطط.</p>
+      <div class="mapwrap"><div class="mapl">${FP[wh]?floorPlan(wh,R):`<div class="rooms">${R.map(r=>`<button type="button" class="rm" data-n="${r.n}" style="flex:${(r.area||100).toFixed(0)} 1 ${((r.area||100)*.75).toFixed(0)}px;background:${STC[r.s][0]};color:${STC[r.s][1]}" aria-label="غرفة ${r.n}"><b>${r.n}</b><small>${r.c?esc(r.c):'فارغة'}</small><small>${r.s?Math.round(r.p*100)+'%':f(r.cap)+' سعة'}</small></button>`).join('')}<span style="flex:100000 1 0"></span></div>`}
       <div class="legend">${ST.map((s,i)=>`<span><i style="background:${STC[i][0]};border:1px solid var(--line)"></i>${s} ${R.filter(r=>r.s===i).length}</span>`).join('')}</div>
-      <div class="det" id="det"><small>اختر غرفة لتشوف العميل والكميات والسعة</small></div></section>
+      </div><div class="det" id="det"><p class="dhint">👈 اضغط على أي غرفة بالمخطط لتشوف كل تفاصيلها هون</p></div></div></section>
     <section class="card live"><div class="meta"><span class="dot"></span>بحاجة انتباه</div>
       <div class="big">${hi.length} <small>غرف تساوي أو أكبر من 80%</small> · ${emp.length} <small>فارغة</small></div><p class="sub">الحالات: منخفض أقل من 50% · مثالي من 50% لـ 80% · قريب من الامتلاء من 80% لـ 100% · فوق السعة فوق 100%. النسبة = المكافئ بطبالي 2.5 ÷ القدرة الاستيعابية بطبالي 2.5.</p><div class="opg">
       ${hi.sort((a,b)=>b.p-a.p).map(r=>`<div class="op"><div class="ic">!</div><div><b>غرفة ${r.n} · ${esc(r.c)}</b><small>${esc(r.k)} · ${f(r.eq)} من ${f(r.cap)}</small></div><div class="q">${Math.round(r.p*100)}%</div></div>`).join('')}
@@ -704,10 +726,15 @@ function viewWH(wh){
   $('view').innerHTML=h;drawFns=[];ro.disconnect();
   document.querySelectorAll('.rm').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.rm').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
     const r=R.find(x=>x.n==b.dataset.n);
-    const rm=(M.mv||[]).filter(m=>m[0]==r.n),rs=rm.reduce((s,m)=>{for(let j=0;j<4;j++)s[j]+=m[2+j];return s},[0,0,0,0]);
-    const mvl=rm.length?`<br><small>الافتتاحي ${f(r.a-rs[1]+rs[3])} طبلية 2.5 + ${f(r.b-rs[0]+rs[2])} طبلية 1.9 · تنزيل <b>${f(rs[0]+rs[1])}</b> · تحميل <b>${f(rs[2]+rs[3])}</b></small>`:'';
-    $('det').innerHTML=r.c?`<b>غرفة ${r.n} — ${esc(r.c)}</b> <small>(${esc(r.k)})</small>${mvl}<br><small>${f(r.a)} طبلية 2.5 + ${f(r.b)} طبلية 1.9 = <b>${f(r.a+r.b)} طبلية</b> · المكافئ (2.5) ${(Math.round(r.eq*10)/10).toLocaleString('en-US')} · السعة ${f(r.cap)} · إشغال ${p1(r.p)} · ${ST[r.s]}</small><br><small>الأبعاد ${r.L} × ${r.W} × ${r.H} م · المساحة ${f(r.area)} م² · الحجم ${f(r.vol)} م³</small>`
-      :`<b>غرفة ${r.n} — فارغة</b><br><small>سعة ${f(r.cap)} طبلية 2.5</small><br><small>الأبعاد ${r.L} × ${r.W} × ${r.H} م · المساحة ${f(r.area)} م² · الحجم ${f(r.vol)} م³</small>`}));
+    const rm=(M.mv||[]).filter(m=>m[0]==r.n).sort((x,y)=>y[1].localeCompare(x[1])),rs=rm.reduce((s,m)=>{for(let j=0;j<4;j++)s[j]+=m[2+j];return s},[0,0,0,0]),day=REFD(),td=rm.filter(m=>m[1]===day).reduce((s,m)=>{for(let j=0;j<4;j++)s[j]+=m[2+j];return s},[0,0,0,0]);
+    const F=(l,v,c)=>`<div class="df${c?' '+c:''}"><span>${l}</span><b>${v}</b></div>`,n1=x=>(Math.round(x*10)/10).toLocaleString('en-US');
+    $('det').innerHTML=`<div class="dh"><div><h3>غرفة ${r.n} · مونه ${wh}</h3><p>${r.c?esc(r.c)+(r.k?' · '+esc(r.k):''):'غرفة فارغة'}</p></div><span class="dst" style="background:${STC[r.s][0]};color:${STC[r.s][1]}">${ST[r.s]}${r.s?' · '+p1(r.p):''}</span></div>
+      <div class="dbar"><i style="width:${Math.min(100,r.p*100)}%;background:${r.s?STC[r.s][0]:'#ccc'}"></i><em style="inset-inline-start:80%"></em></div>
+      <h4>الإشغال</h4><div class="dg">${F('العميل',r.c?esc(r.c):'—')}${F('الصنف',r.k?esc(r.k):'—')}${F('طبالي 2.5',f(r.a))}${F('طبالي 1.9',f(r.b))}${F('مجموع الطبالي',f(r.a+r.b))}${F('المكافئ (2.5)',n1(r.eq))}${F('القدرة الاستيعابية (2.5)',f(r.cap))}${F('نسبة الإشغال',p1(r.p),LV(r.p))}${F('المساحة المتاحة',f(Math.max(0,r.cap-r.eq))+' طبلية','ok')}</div>
+      <h4>أبعاد الغرفة</h4><div class="dg">${F('الطول',r.L+' م')}${F('العرض',r.W+' م')}${F('الارتفاع',r.H+' م')}${F('المساحة',f(r.area)+' م²')}${F('الحجم',f(r.vol)+' م³')}</div>
+      <h4>الحركة</h4><div class="dg">${F('الرصيد الافتتاحي',f(r.a-rs[1]+rs[3])+' (2.5) + '+f(r.b-rs[0]+rs[2])+' (1.9)')}${F('تنزيل اليوم',f(td[0]+td[1]))}${F('تحميل اليوم',f(td[2]+td[3]))}${F('تنزيل من '+ds(M.open||day),f(rs[0]+rs[1]))}${F('تحميل من '+ds(M.open||day),f(rs[2]+rs[3]))}${F('آخر حركة',rm.length?ds(rm[0][1]):'—')}</div>
+      ${rm.length?`<div class="scroll"><table><thead><tr><th>التاريخ</th><th>العملية</th><th class="n">1.9</th><th class="n">2.5</th><th class="n">المجموع</th></tr></thead><tbody>${rm.slice(0,10).flatMap(m=>[m[2]+m[3]?`<tr><td>${ds(m[1])}</td><td>تنزيل</td><td class="n">${f(m[2])}</td><td class="n">${f(m[3])}</td><td class="n"><b>${f(m[2]+m[3])}</b></td></tr>`:'',m[4]+m[5]?`<tr><td>${ds(m[1])}</td><td>تحميل</td><td class="n">${f(m[4])}</td><td class="n">${f(m[5])}</td><td class="n"><b>${f(m[4]+m[5])}</b></td></tr>`:'']).join('')}</tbody></table></div>`:''}`;
+    if(innerWidth<1000)$('det').scrollIntoView({behavior:'smooth',block:'nearest'})}));
 }
 
 const prevD=s=>{const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10)};
