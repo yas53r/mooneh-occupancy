@@ -465,6 +465,9 @@ function exM3(S){
 }
 
 /* ---------- Mooneh 1 + 4 extractor (rooms sheet) ---------- */
+let LOG14=[];
+function roomOwner(M,wh,n){const day=typeof ARCH!=='undefined'&&ARCH?ARCH:new Date().toLocaleDateString('en-CA'),L=(M.log&&M.log.length?M.log:LOG14).filter(x=>x[0]===wh&&x[1]===n&&x[4]<=day&&(!x[5]||day<=x[5]));
+  const e=L.find(x=>x[5])||(ARCH?L[0]:null);return e||null}
 function exM14(S){
   const LOGN=Object.keys(S).find(n=>/سجل الغرف/.test(n)),names=Object.keys(S).filter(n=>n!==LOGN);
   const isMv=n=>S[n].some(r=>r&&r.some(v=>typeof v==='string'&&/تحميل/.test(v))&&r.some(v=>typeof v==='string'&&/تنزيل/.test(v)));
@@ -502,6 +505,7 @@ function exM14(S){
     for(let i=h+1;i<L.length;i++){const r=L[i];if(!r||typeof r[lN]!=='number'||typeof r[lC]!=='string'||!r[lC].trim()||/فارغة/.test(r[lC])||!isDate(r[lF]))continue;const w=/4/.test(String(r[lW]||''))?4:1;
       log.push([w,r[lN],r[lC].trim(),lK>=0&&typeof r[lK]==='string'?r[lK].trim():'',iso(r[lF]),lT>=0&&isDate(r[lT])?iso(r[lT]):''])}}}
   const last=MV.length?Math.max(...MV.map(m=>m[1])):null;
+  if(log.length)LOG14=log;
   return {kind:'m14',log,date:last?iso(last):isDate(dt)?iso(dt):'',open:op?iso(op):'',ratio,th:[.5,.8,1],rooms,mv:MV.sort((a,b)=>a[1]-b[1]||a[0]-b[0]).map(m=>[m[0],iso(m[1]),m[2],m[3],m[4],m[5]])};
 }
 
@@ -675,7 +679,7 @@ function viewM3(){
 
 /* ---------- Mooneh 1 / 4 view ---------- */
 const ST=['فارغة','منخفض','مثالي','قريب من الامتلاء','فوق السعة','محجوزة'],STC=[['rgba(255,255,255,.06)','#7f99ab'],['#e5484d','#ffffff'],['#079fc4','#fff'],['#d8ad5c','#2b1d00'],['#9f1239','#fff'],['repeating-linear-gradient(135deg,#d9dde2 0 8px,#c3c9d0 8px 16px)','#1f2a36']];
-function roomsOf(M,wh){return M.rooms.filter(r=>r[1]===wh).map(r=>{const eq=r[4]+r[5]*M.ratio,p=r[6]?eq/r[6]:0;const TH=[.5,.8,1],s=eq===0?(r[2]?5:0):p<TH[0]?1:p<TH[1]?2:p<=TH[2]?3:4;return {n:r[0],c:r[2],k:r[3],a:r[4],b:r[5],eq,cap:r[6],p,s,area:r[7]*r[8],vol:r[7]*r[8]*(r[9]||0),L:r[7],W:r[8],H:r[9]||0}})}
+function roomsOf(M,wh){return M.rooms.filter(r=>r[1]===wh).map(r0=>{const o=roomOwner(M,wh,r0[0]),r=o?[r0[0],r0[1],o[2],o[3]||r0[3],...r0.slice(4)]:r0;const eq=r[4]+r[5]*M.ratio,p=r[6]?eq/r[6]:0;const TH=[.5,.8,1],s=eq===0?(r[2]?5:0):p<TH[0]?1:p<TH[1]?2:p<=TH[2]?3:4;return {n:r[0],c:r[2],k:r[3],a:r[4],b:r[5],eq,cap:r[6],p,s,area:r[7]*r[8],vol:r[7]*r[8]*(r[9]||0),L:r[7],W:r[8],H:r[9]||0}})}
 function tagM3(){const M=D.m3;if(!M)return;const tot=M.bal.reduce((a,b)=>a+b[2]+b[3]-b[4],0),p=(tot-M.exM1)/(M.cap80*M.share+M.cap100*(1-M.share));$('tagm3').textContent=p1(p);$('tagm3').className='tag'+(p>=1?' bad':'')}
 const FP={
  1:{cols:[97,33,132,132,33,66,67,33,62,70],rows:[100,28,92,92,92,92,92,28,100],
